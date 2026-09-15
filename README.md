@@ -1,70 +1,50 @@
-# Mi Rutina de Gimnasio — PWA
+# Mi Rutina de Gimnasio — PWA v2
 
-Paquete listo para publicar con **GitHub Pages**.
+## Mejoras incluidas
 
-## Archivos
+- Botón **Iniciar entrenamiento**: el cronómetro general ya no comienza al abrir la app.
+- Botón **Finalizar y guardar**: registra el entrenamiento y detiene el tiempo.
+- Al guardar:
+  - se conserva el entrenamiento en el historial;
+  - se limpian los checks;
+  - permanecen los últimos kg y repeticiones como referencia para la siguiente sesión.
+- Apartado **Historial y progreso**.
+- Comparativas de las últimas 8 semanas:
+  - tiempo total;
+  - repeticiones;
+  - volumen registrado (kg × reps).
+- Comparativa por ejercicio:
+  - peso máximo;
+  - repeticiones completadas;
+  - tiempo aproximado dedicado al ejercicio.
+- Cabecera con **semana actual**, rango de fechas y estado de los entrenamientos A/B/C.
+- Posibilidad de **añadir ejercicios extra** durante una sesión.
+- Migración de registros básicos de la versión anterior cuando sea posible.
 
-- `index.html` — aplicación completa.
-- `manifest.webmanifest` — configuración de instalación PWA.
-- `sw.js` — funcionamiento offline / caché.
-- `icons/` — iconos para Android, iPhone y escritorio.
-- `.nojekyll` — evita procesamiento innecesario de Jekyll.
+## Cómo actualizar el repositorio existente
 
-## Publicar en GitHub Pages
+Sustituye en la raíz del repositorio los archivos de la versión anterior por los de este paquete y haz un commit.
 
-1. Crea un repositorio nuevo en GitHub, por ejemplo: `mi-rutina-gimnasio`.
-2. Sube **todo el contenido de esta carpeta a la raíz del repositorio**.
-3. En GitHub abre:
-   **Settings → Pages**.
-4. En **Build and deployment**, elige:
-   - Source: `Deploy from a branch`
-   - Branch: `main`
-   - Folder: `/ (root)`
-5. Pulsa **Save**.
-6. Espera a que GitHub publique la web. La URL tendrá este formato:
+Los principales archivos que cambian son:
 
-   `https://TU-USUARIO.github.io/mi-rutina-gimnasio/`
+- `index.html`
+- `sw.js`
+- `manifest.webmanifest`
 
-GitHub Pages sirve la web por HTTPS, requisito para que el Service Worker y la PWA funcionen correctamente.
+También puedes volver a subir `icons/` y `.nojekyll`.
 
-## Instalarla en el móvil
+GitHub Pages desplegará automáticamente la actualización.
 
-### Android / Chrome
-Abre la URL publicada y utiliza:
-**Menú → Instalar aplicación** o **Añadir a pantalla de inicio**.
+## Caché de la PWA
 
-### iPhone / Safari
-Abre la URL publicada en Safari:
-**Compartir → Añadir a pantalla de inicio**.
+El Service Worker ahora utiliza `mi-rutina-v2`, de modo que la aplicación puede descartar la caché de la versión anterior.
 
-## Uso sin conexión
+Si el móvil siguiera mostrando temporalmente la versión antigua, cierra completamente la PWA, vuelve a abrir la URL en el navegador y recarga una vez.
 
-Después de abrir la aplicación publicada al menos una vez, el Service Worker guarda la app para que pueda seguir abriéndose aunque no tengas conexión.
+## Datos
 
-## Dónde se guardan los entrenamientos
+Los datos continúan almacenándose en `localStorage` bajo la misma URL de GitHub Pages. Actualizar los archivos del repositorio no debería borrar los registros del navegador.
 
-Los pesos, repeticiones, series y notas se guardan con `localStorage` en el navegador del dispositivo.
+## Tiempo por ejercicio
 
-Eso significa:
-
-- Permanecen al cerrar y volver a abrir la PWA.
-- No se sincronizan todavía entre móviles.
-- Borrar los datos del sitio/navegador puede eliminar el historial.
-- Cambiar la URL del repositorio crea un origen distinto y el historial anterior no se traslada automáticamente.
-
-## Actualizaciones
-
-Cuando cambies archivos y los vuelvas a subir a GitHub, el Service Worker puede conservar temporalmente una versión anterior en caché.  
-Si haces cambios importantes en el futuro, cambia en `sw.js`:
-
-`const CACHE_NAME = "mi-rutina-v1";`
-
-por ejemplo a:
-
-`const CACHE_NAME = "mi-rutina-v2";`
-
-para forzar la actualización del caché.
-
-## Nota de seguridad sobre la espalda
-
-La aplicación conserva el aviso incluido en la rutina: sigue la pauta del fisioterapeuta y detén/modifica ejercicios si aumentan claramente el dolor o aparecen síntomas neurológicos.
+El tiempo por ejercicio es aproximado: comienza con la primera interacción registrada en ese ejercicio y termina al marcar su última serie. Sirve para comparar tendencias entre semanas.

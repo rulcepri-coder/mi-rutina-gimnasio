@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Mi Rutina de Gimnasio",
   "short_name": "Mi Rutina",
-  "description": "Rutina A/B/C con ejercicios, imágenes, registro de cargas, repeticiones y descansos.",
+  "description": "Rutina A/B/C con historial semanal, gráficos, ejercicios extra y registro de cargas.",
   "lang": "es-ES",
   "start_url": "./",
   "scope": "./",
