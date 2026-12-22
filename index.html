@@ -245,6 +245,12 @@ textarea{min-height:72px;resize:vertical}
       </div>
       <button id="backBtn" class="back-btn">← Volver</button>
     </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+      <button class="back-btn" id="exportCsvBtn">📥 Exportar CSV</button>
+      <button class="back-btn" id="backupBtn">💾 Copia de seguridad</button>
+      <button class="back-btn" id="restoreBtn">📂 Importar copia</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
     <div id="historyContent"></div>
   </section>
 </main>
@@ -953,6 +959,56 @@ function closeLightbox(){
   document.getElementById('lightbox').classList.remove('show');
   document.getElementById('lightbox').setAttribute('aria-hidden','true');
 }
+
+
+function downloadGymFile(name, content, type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function gymFileDate(){return new Date().toISOString().slice(0,10);}
+function exportGymCSV(){
+  const rows=[['ID sesión','Fecha','Semana','Rutina','Duración sesión (s)','Dolor','Energía','Notas','ID ejercicio','Ejercicio','Extra','Duración ejercicio (s)','RIR objetivo','Reps objetivo','Serie','Kg','Repeticiones','Completada','Hora completada']];
+  for(const h of getHistory()){
+    const base=[h.id,h.date,h.weekKey,h.routine,h.durationSec,h.pain,h.energy,h.notes];
+    if(!h.exercises?.length) rows.push(base);
+    for(const e of h.exercises||[]){
+      const ex=[...base,e.id,e.name,e.extra?'Sí':'No',e.durationSec,e.rir,e.targetReps];
+      if(!e.sets?.length) rows.push(ex);
+      (e.sets||[]).forEach((t,i)=>rows.push([...ex,i+1,t.kg,t.reps,t.done?'Sí':'No',t.completedAt]));
+    }
+  }
+  const cell=v=>{let x=String(v??'');if(typeof v==='string' && /^[\s]*[=+@-]/.test(x) && !/^-?\d+(?:[.,]\d+)?$/.test(x)) x="'"+x;return '"'+x.replace(/"/g,'""')+'"';};
+  downloadGymFile('entrenamientos-'+gymFileDate()+'.csv','\uFEFF'+rows.map(r=>Array.from({length:19},(_,i)=>cell(r[i])).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function gymBackup(){
+  const data={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('gym_'))data[k]=localStorage.getItem(k);}
+  downloadGymFile('copia-gimnasio-'+gymFileDate()+'.json',JSON.stringify({format:'gym-backup',version:1,data},null,2),'application/json');
+}
+async function restoreGymBackup(file){
+  if(!file)return;
+  if(activeSession){alert('Finaliza el entrenamiento activo antes de importar.');return;}
+  try{
+    const b=JSON.parse(await file.text());
+    if(b.format!=='gym-backup'||b.version!==1||!b.data||typeof b.data!=='object'||Array.isArray(b.data))throw Error('Formato incorrecto');
+    const entries=Object.entries(b.data);
+    if(entries.some(([k,v])=>!k.startsWith('gym_')||typeof v!=='string'))throw Error('Datos incorrectos');
+    const incoming=JSON.parse(b.data[KEYS.history]||'[]');
+    if(!Array.isArray(incoming)||incoming.some(h=>!h||typeof h.id!=='string'||!Array.isArray(h.exercises)||h.exercises.some(e=>!e||!Array.isArray(e.sets)||e.sets.some(t=>!t||typeof t!=='object'))))throw Error('Historial incorrecto');
+    if(!confirm('Se combinará el historial de la copia con el actual, sin duplicar sesiones. Se conservarán los demás datos locales existentes. ¿Continuar?'))return;
+    const merged=new Map(incoming.map(h=>[h.id,h]));getHistory().forEach(h=>merged.set(h.id,h));
+    const changes=entries.filter(([k])=>k!==KEYS.history&&k!==KEYS.active&&localStorage.getItem(k)===null);
+    changes.push([KEYS.history,JSON.stringify([...merged.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)))]);
+    const previous=changes.map(([k])=>[k,localStorage.getItem(k)]);
+    try{changes.forEach(([k,v])=>localStorage.setItem(k,v));}catch(err){previous.forEach(([k,v])=>v===null?localStorage.removeItem(k):localStorage.setItem(k,v));throw err;}
+    renderHistory();toast('Historial importado correctamente.');
+  }catch(err){alert('No se pudo importar la copia: '+err.message);}
+}
+document.getElementById('exportCsvBtn').addEventListener('click',exportGymCSV);
+document.getElementById('backupBtn').addEventListener('click',gymBackup);
+document.getElementById('restoreBtn').addEventListener('click',()=>document.getElementById('restoreFile').click());
+document.getElementById('restoreFile').addEventListener('change',e=>{restoreGymBackup(e.target.files[0]);e.target.value='';});
 
 // Eventos globales
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
