@@ -346,7 +346,7 @@ function fresh(id,name,sets,reps,cues,alternatives){return {id,name,sets,reps,ri
 const newRoutines={
 A:[
 plan('chest_press',[['Press con mancuernas','Banco plano, pies firmes, baja controlado.'],['Press de pecho en polea','Empuja al frente sin arquear la espalda.']]),
-plan('chest_row',[['Remo con apoyo pectoral','Apoya el pecho y lleva los codos atrás.'],['Remo en máquina convergente','Mantén el tronco estable.']],'Remo sentado con agarre neutro'),
+plan('chest_row',[['Remo con apoyo pectoral','Apoya el pecho y lleva los codos atrás.'],['Remo en máquina convergente','Mantén el tronco estable.']],'Remo sentado'),
 plan('leg_press',[['Hack squat','Espalda apoyada, profundidad cómoda.'],['Extensión de cuádriceps','Alinea rodilla y eje, extiende despacio.']]),
 plan('pec_deck',[['Aperturas en polea','Codos semiflexionados, junta las manos.'],['Aperturas en máquina convergente','Cierra sin impulso.']]),
 plan('triceps',[['Tríceps con cuerda','Codos pegados, extiende hacia abajo.'],['Extensión unilateral en polea','Mantén el codo fijo junto al cuerpo.']]),
@@ -360,14 +360,69 @@ plan('biceps',[['Curl en polea','Codos fijos, flexiona sin impulso.'],['Curl con
 fresh('core_b','Dead bug',2,'6–10 por lado',['Boca arriba, mueve brazo y pierna contrarios sin perder control lumbar.'],[['Bird dog','A cuatro apoyos, extiende brazo y pierna contrarios sin girar.'],['Deslizamiento de talón','Boca arriba, desliza un talón sin mover la pelvis.']])],
 C:[
 plan('incline_press',[['Press inclinado con mancuernas','Banco inclinado, espalda apoyada.'],['Press inclinado en multipower','Ajusta banco y topes de seguridad.']]),
-fresh('row_supported_high','Remo alto con apoyo pectoral',3,'8–12',['Ajusta el asiento y apoya el pecho.','Tira con los codos hacia atrás y ligeramente abiertos.'],[['Remo sentado en polea','Tronco estable, tira hacia el abdomen.'],['Remo unilateral con apoyo','Apoya el pecho o mano, evita rotar.']]),
+plan('row_c',[['Remo sentado en polea','Tronco estable, tira hacia el abdomen.'],['Remo unilateral con apoyo','Apoya el pecho o mano, evita rotar.']]),
 plan('hack_press',[['Prensa de piernas','Pelvis apoyada, rango cómodo.'],['Extensión de cuádriceps','Alinea rodilla con eje de máquina.']],'Hack squat'),
-fresh('leg_curl_lying','Curl femoral tumbado',3,'10–15',['Alinea las rodillas con el eje de la máquina.','Mantén la pelvis apoyada y evita arquear la espalda.'],[['Curl femoral sentado','Ajusta rodillo y flexiona controlado.'],['Curl femoral unilateral','Flexiona una pierna sin mover pelvis.']]),
+plan('leg_curl_c',[['Curl femoral sentado','Ajusta rodillo y flexiona controlado.'],['Curl femoral unilateral','Flexiona una pierna sin mover pelvis.']]),
 fresh('rear_delt','Pec deck inverso',3,'10–15',['Pecho apoyado, abre brazos sin elevar hombros.'],[['Face pull en polea','Tira de cuerda hacia la cara, sin arquear.'],['Aperturas inversas con apoyo pectoral','Pecho apoyado, abre brazos lateralmente.']]),
 fresh('core_c','Plancha lateral',2,'10–20 s por lado',['Codo bajo hombro, rodillas apoyadas si es necesario, respira.'],[['Pallof press','Empuja al frente resistiendo la rotación.'],['Bird dog','A cuatro apoyos, extiende brazo y pierna contrarios.']])]
 };
-let routines=newRoutines;
-function chosen(ex,state){const a=ex.alternatives?.find(a=>a.id===state?.alternative);return a?{...ex,...a,image:null}:ex;}
+const revisedRoutines={
+A:[
+plan('chest_press',[['Press con mancuernas','Banco plano, pies firmes, baja controlado.'],['Press de pecho en polea','Empuja al frente sin arquear la espalda.']]),
+plan('chest_row',[['Remo unilateral en polea sentado','Mantén el tronco estable.'],['Remo con banda sentado','Tira hacia el abdomen sin balancearte.']],'Remo sentado'),
+plan('leg_press',[['Prensa horizontal','Pelvis apoyada y rango cómodo.'],['Sentadilla a banco con apoyo','Usa apoyo estable y rango sin dolor.']]),
+plan('pec_deck',[['Aperturas en polea','Codos semiflexionados, junta las manos.'],['Aperturas en máquina convergente','Cierra sin impulso.']]),
+plan('triceps',[['Tríceps con cuerda','Codos pegados, extiende hacia abajo.'],['Extensión unilateral en polea','Mantén el codo fijo junto al cuerpo.']]),
+fresh('core_a','Pallof press',2,'8–12 por lado',['De lado a la polea, empuja al frente sin girar el tronco.'],[['Pallof con banda','Ancla la banda a altura del pecho, resiste la rotación.'],['Pallof sentado','Siéntate estable y resiste el giro.']])],
+B:[
+plan('lat_pulldown',[['Dominadas asistidas','Ajusta asistencia, sube sin balanceo.'],['Jalón unilateral en polea','Tira del codo hacia abajo sin inclinarte.']]),
+plan('shoulder_press',[['Press con mancuernas sentado','Usa respaldo, no arquees la espalda.'],['Press de hombro convergente','Espalda apoyada, empuja en rango cómodo.']]),
+plan('leg_curl_b',[['Curl femoral tumbado','Pelvis apoyada, flexiona rodillas.'],['Curl femoral unilateral','Flexiona una rodilla sin mover la pelvis.']],'Curl femoral sentado'),
+plan('lateral_raise',[['Elevaciones en polea','Eleva lateralmente sin balanceo.'],['Elevaciones con mancuernas','Codos suaves, sube hasta altura cómoda.']],'Elevaciones laterales'),
+plan('biceps',[['Curl en polea','Codos fijos, flexiona sin impulso.'],['Curl con mancuernas sentado','Espalda apoyada, flexiona codos.']],'Curl de bíceps en máquina'),
+fresh('core_b','Dead bug',2,'6–10 por lado',['Boca arriba, mueve brazo y pierna contrarios sin perder control lumbar.'],[['Bird dog','A cuatro apoyos, extiende brazo y pierna contrarios sin girar.'],['Deslizamiento de talón','Boca arriba, desliza un talón sin mover la pelvis.']])],
+C:[
+plan('incline_press',[['Press inclinado con mancuernas','Banco inclinado, espalda apoyada.'],['Press inclinado en multipower','Ajusta banco y topes de seguridad.']]),
+fresh('pullover_c','Pullover en máquina',3,'10–15',['Mantén el tronco apoyado y evita arquear la espalda.'],[['Pullover en polea con brazos rectos','Flexiona ligeramente los codos y evita balancearte.'],['Pullover con banda','Ancla arriba y baja los brazos sin arquear.']]),
+plan('hack_press',[['Sentadilla asistida con TRX','Mantén rango cómodo y usa el apoyo.'],['Extensión de cuádriceps','Alinea rodilla con eje de máquina.']],'Hack squat'),
+fresh('glute_bridge_c','Puente de glúteos',3,'10–15',['Eleva la pelvis sin hiperextender la espalda.'],[['Hip thrust en máquina','Empuja con los pies y evita arquear la espalda.'],['Extensión de cadera en máquina con apoyo','Mantén la pelvis estable y usa rango cómodo.']]),
+fresh('rear_delt','Pec deck inverso',3,'10–15',['Pecho apoyado, abre brazos sin elevar hombros.'],[['Face pull en polea','Tira de cuerda hacia la cara, sin arquear.'],['Aperturas inversas con apoyo pectoral','Pecho apoyado, abre brazos lateralmente.']]),
+fresh('core_c','Plancha lateral',2,'10–20 s por lado',['Codo bajo hombro, rodillas apoyadas si es necesario, respira.'],[['Plancha lateral con rodillas apoyadas','Codo bajo hombro, eleva cadera sin girar.'],['Plancha lateral contra pared','Apoya antebrazo en pared y mantén tronco alineado.']])]
+};
+for(const ex of Object.values(revisedRoutines).flat()){const prev=Object.values(newRoutines).flat().find(e=>e.id===ex.id);for(const alt of ex.alternatives){if(prev?.alternatives.find(a=>a.id===alt.id)?.name!==alt.name) alt.id += '_v4';}}
+
+function exerciseDiagram(name){
+ const n=name.toLowerCase(); let a,b,eq='',front=false;
+ const stand=[[90,28],[90,48],[90,95],[90,72],[90,94],[90,128],[90,157]];
+ const sit=[[76,29],[76,49],[76,101],[98,67],[120,67],[120,101],[120,151]];
+ const pose=(base,arm,leg)=>base.map((v,i)=>i===3?arm[0]:i===4?arm[1]:i===5&&leg?leg[0]:i===6&&leg?leg[1]:v);
+ const bench='<path d="M45 105H130 M65 105V155 M120 105V155"/>';
+ const cable='<path d="M145 15V155H157 M145 15H130"/>';
+ if(n.includes('dead bug')||n.includes('talón')){a=[[28,113],[48,120],[100,120],[48,85],[48,55],[100,77],[137,77]];b=[[28,113],[48,120],[100,120],[25,88],[12,65],[135,113],[165,120]];if(n.includes('talón')){a=pose(a,[[70,120],[90,120]],[[125,85],[145,120]]);b=pose(b,[[70,120],[90,120]],[[135,119],[165,120]]);}}
+ else if(n.includes('bird dog')){a=[[36,65],[55,80],[115,80],[55,115],[55,150],[115,115],[145,150]];b=[[36,65],[55,80],[115,80],[30,80],[8,80],[145,80],[170,80]];}
+ else if(n.includes('plancha lateral')){a=[[34,82],[53,96],[100,137],[53,120],[53,155],[130,145],[160,155]];b=[[34,57],[53,75],[100,110],[53,115],[53,155],[130,132],[160,155]];if(n.includes('rodillas')){a[6]=b[6]=[115,155];}if(n.includes('pared')){a=stand;b=[[105,30],[99,50],[85,95],[130,70],[145,50],[72,128],[60,157]];eq='<path d="M145 15V158"/>';}}
+ else if(n.includes('glúteos')||n.includes('hip thrust')){a=[[25,130],[45,137],[100,137],[60,145],[85,145],[130,95],[150,150]];b=[[25,130],[45,137],[100,96],[60,145],[85,145],[130,95],[150,150]];if(n.includes('máquina'))eq=bench;}
+ else if(n.includes('sentadilla')||n.includes('hack')){a=stand;b=[[75,55],[75,75],[65,115],[100,80],[125,80],[110,120],[100,157]];a=pose(a,[[110,65],[125,65]]);if(n.includes('hack'))eq='<path d="M35 155L105 15 M25 155H150"/>';else if(n.includes('banco'))eq=bench;else eq='<path d="M145 15L125 80"/>';}
+ else if(n.includes('prensa')){a=[[40,48],[53,66],[75,108],[75,80],[90,90],[110,72],[145,55]];b=pose(a,[[75,80],[90,90]],[[125,88],[165,70]]);eq='<path d="M30 45L70 115H105 M140 30L165 85"/>';}
+ else if(n.includes('femoral')||n.includes('cuádriceps')){a=pose(sit,[[95,70],[105,100]],[[120,101],[155,105]]);b=pose(sit,[[95,70],[105,100]],[[120,101],[120,151]]);if(n.includes('cuádriceps'))[a,b]=[b,a];eq=bench;if(n.includes('tumbado')){a=[[30,80],[50,90],[105,90],[55,110],[35,110],[140,90],[170,90]];b=pose(a,[[55,110],[35,110]],[[140,90],[140,45]]);}}
+ else if(n.includes('extensión de cadera')){a=stand;b=pose(stand,[[110,65],[135,65]],[[65,125],[40,145]]);eq='<path d="M135 40V155"/>';}
+ else if(n.includes('pallof')){a=n.includes('sentado')?sit:stand;b=pose(a,[[110,55],[145,55]]);a=pose(a,[[105,70],[110,55]]);eq=cable;}
+ else if(n.includes('remo')){a=pose(sit,[[110,60],[145,65]]);b=pose(sit,[[55,70],[85,70]]);eq=bench+cable;}
+ else if(n.includes('jalón')||n.includes('dominadas')||n.includes('pullover')){a=pose(sit,[[95,30],[105,8]]);b=pose(sit,[[100,75],[105,50]]);if(n.includes('pullover'))b=pose(sit,[[105,80],[130,100]]);eq=cable+bench;}
+ else if(n.includes('hombro')||n==='press con mancuernas sentado'){a=pose(sit,[[110,65],[110,35]]);b=pose(sit,[[85,28],[85,5]]);eq=bench;}
+ else if(n.includes('press')){a=pose(sit,[[65,70],[90,55]]);b=pose(sit,[[115,55],[150,55]]);eq=bench;if(n.includes('mancuernas')||n.includes('multipower')){a=[[35,75],[55,85],[110,105],[55,110],[70,80],[135,105],[135,155]];b=pose(a,[[65,55],[75,25]]);}}
+ else if(n.includes('laterales')||n.includes('elevaciones')||n.includes('aperturas')||n.includes('pec deck')||n.includes('face pull')){front=true;a=pose(stand,[[103,72],[110,95]]);b=pose(stand,[[125,50],[155,50]]);if(n.includes('aperturas')||n.includes('pec deck')){a=pose(stand,[[125,50],[155,50]]);b=pose(stand,[[110,65],[95,65]]);}if(n.includes('invers')||n.includes('face pull'))[a,b]=[b,a];}
+ else if(n.includes('tríceps')||n.includes('extensión unilateral')){a=pose(stand,[[90,75],[125,65]]);b=pose(stand,[[90,75],[100,105]]);eq=cable;}
+ else {a=pose(stand,[[90,75],[95,105]]);b=pose(stand,[[90,75],[110,45]]);if(n.includes('polea'))eq=cable;}
+ const draw=(p,x)=>{const [h,s,t,e,w,k,f]=p;const line=(pts)=>'<polyline points="'+pts.map(q=>q.join(',')).join(' ')+'"/>';return `<g transform="translate(${x} 23)"><g stroke="#a0aec0" stroke-width="3" fill="none">${eq}<path d="M8 158H172"/></g><g stroke="#234b70" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">${line([s,t,k,f])}${line([s,e,w])}${front?line([s,[180-e[0],e[1]],[180-w[0],w[1]]]):''}</g><circle cx="${h[0]}" cy="${h[1]}" r="11" fill="#e4b79a" stroke="#234b70" stroke-width="2"/><circle cx="${w[0]}" cy="${w[1]}" r="4" fill="#d97736"/></g>`;};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220" viewBox="0 0 380 220"><rect width="380" height="220" rx="12" fill="#f5f8fc"/><g font-family="Arial" font-size="13" fill="#234b70" text-anchor="middle"><text x="95" y="17">Inicio</text><text x="285" y="17">Final</text><text x="190" y="211">Esquema orientativo · consulta la técnica</text></g><path d="M190 28V183" stroke="#d5e0eb"/>${draw(a,5)}${draw(b,195)}</svg>`;
+ return 'data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));
+}
+for(const r of [newRoutines,revisedRoutines])for(const ex of Object.values(r).flat()){if(!ex.image)ex.image=exerciseDiagram(ex.name);for(const alt of ex.alternatives)alt.image=exerciseDiagram(alt.name);}
+
+const v3Routines=newRoutines;
+let routines=revisedRoutines;
+function chosen(ex,state){const a=ex.alternatives?.find(a=>a.id===state?.alternative);return a?{...ex,...a,image:a.image}:ex;}
 const KEYS = {
   active:'gym_v2_active_session',
   history:'gym_v2_history',
@@ -380,6 +435,7 @@ let currentRoutine = localStorage.getItem(KEYS.currentRoutine) || 'A';
 let activeSession = loadJSON(KEYS.active, null);
 if(activeSession && activeSession.routine) currentRoutine = activeSession.routine;
 if(activeSession && !activeSession.planVersion) routines=legacyRoutines;
+else if(activeSession && activeSession.planVersion===3) routines=v3Routines;
 let timerInterval=null, timerRemaining=0, elapsedInterval=null;
 
 function loadJSON(key, fallback){
@@ -670,7 +726,7 @@ function startWorkout(){
   });
   activeSession={
     id:uid('workout'),
-    planVersion:3,
+    planVersion:4,
     routine:currentRoutine,
     startedAt:nowISO(),
     weekKey:wi.key,
@@ -757,7 +813,7 @@ function finishWorkout(){
 
   const finishedRoutine=activeSession.routine;
   activeSession=null;
-  routines=newRoutines;
+  routines=revisedRoutines;
   saveActive();
   clearInterval(timerInterval);
   document.getElementById('timerbar').classList.add('hidden');
